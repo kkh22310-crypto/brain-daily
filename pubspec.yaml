@@ -1,0 +1,25 @@
+name: brain_daily
+description: 매일 10분 두뇌 훈련 앱
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  shared_preferences: ^2.3.0
+
+# 최신 버전은 빌드 중 실행 파일(native hook)을 만들어 Windows 스마트 앱 제어에 막힌다.
+# 그 기능이 없는 이전 버전으로 고정.
+dependency_overrides:
+  shared_preferences_foundation: 2.5.4
+  shared_preferences_android: 2.4.10
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
