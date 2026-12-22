@@ -2,6 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../data/sound.dart';
+import '../theme.dart';
+
 /// 제한 시간이 있는 게임용. ended 가 true 가 되면 입력을 막는다.
 mixin TimedGame<T extends StatefulWidget> on State<T> {
   Timer? gameTimer;
@@ -43,6 +46,7 @@ mixin FlashFeedback<T extends StatefulWidget> on State<T> {
 
   void flash(bool ok) {
     _flashTimer?.cancel();
+    Sound.I.feedback(ok);
     setState(() => flashColor = ok ? Colors.green : Colors.red);
     _flashTimer = Timer(const Duration(milliseconds: 260), () {
       if (mounted) setState(() => flashColor = null);
@@ -76,7 +80,10 @@ class GameHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ts = Theme.of(context).textTheme.titleMedium;
+    final ts = Theme.of(context)
+        .textTheme
+        .titleMedium
+        ?.copyWith(fontWeight: FontWeight.w800);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
       child: Column(
@@ -88,7 +95,11 @@ class GameHeader extends StatelessWidget {
           const SizedBox(height: 8),
           ClipRRect(
             borderRadius: BorderRadius.circular(8),
-            child: LinearProgressIndicator(value: progress, minHeight: 8),
+            child: LinearProgressIndicator(
+                value: progress,
+                minHeight: 10,
+                color: Brand.primary,
+                backgroundColor: Brand.primary.withValues(alpha: 0.12)),
           ),
         ],
       ),
@@ -114,12 +125,19 @@ class BigChoice extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       height: height,
-      child: FilledButton.tonal(
+      child: FilledButton(
         style: FilledButton.styleFrom(
-          backgroundColor: color,
-          foregroundColor: textColor,
+          backgroundColor: color ??
+              (Theme.of(context).brightness == Brightness.light
+                  ? Colors.white
+                  : Theme.of(context).colorScheme.surfaceContainerHigh),
+          foregroundColor: textColor ?? Theme.of(context).colorScheme.onSurface,
+          elevation: 0,
+          shadowColor: Colors.transparent,
+          side: BorderSide(
+              color: Brand.primary.withValues(alpha: 0.12), width: 1.5),
           shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         ),
         onPressed: onTap,
         child: Text(label,

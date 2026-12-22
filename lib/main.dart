@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 
+import 'data/sound.dart';
 import 'data/store.dart';
 import 'screens/home_shell.dart';
+import 'theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Store.I.init();
+  await Sound.I.init();
   runApp(const BrainApp());
 }
 
@@ -14,18 +17,16 @@ class BrainApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const seed = Color(0xFF4F46E5);
     return MaterialApp(
       title: '매일두뇌',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-          colorSchemeSeed: seed,
-          useMaterial3: true,
-          brightness: Brightness.light),
-      darkTheme: ThemeData(
-          colorSchemeSeed: seed,
-          useMaterial3: true,
-          brightness: Brightness.dark),
+      theme: buildTheme(Brightness.light),
+      darkTheme: buildTheme(Brightness.dark),
+      builder: (context, child) => Listener(
+        behavior: HitTestBehavior.translucent,
+        onPointerDown: (_) => Sound.I.userInteracted(),
+        child: child,
+      ),
       home: const HomeShell(),
     );
   }

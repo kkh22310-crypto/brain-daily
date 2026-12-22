@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../data/sound.dart';
 import '../models.dart';
 import 'common.dart';
 
@@ -63,6 +64,7 @@ class _SequenceGameState extends State<SequenceGame> {
     await _wait(800);
     for (final c in seq) {
       if (!alive) return;
+      Sound.I.play(Sfx.flip, volume: 0.6);
       setState(() => lit = c);
       await _wait(onMs);
       if (!alive) return;
@@ -75,6 +77,7 @@ class _SequenceGameState extends State<SequenceGame> {
 
   void _tap(int c) {
     if (phase != _Phase.input) return;
+    Sound.I.play(Sfx.tap, volume: 0.5);
     setState(() => tapped = c);
     Future.delayed(const Duration(milliseconds: 180), () {
       if (alive && tapped == c) setState(() => tapped = null);
@@ -88,6 +91,7 @@ class _SequenceGameState extends State<SequenceGame> {
   }
 
   Future<void> _endRound(bool ok) async {
+    Sound.I.feedback(ok);
     setState(() {
       phase = _Phase.feedback;
       lastOk = ok;
@@ -155,7 +159,7 @@ class _SequenceGameState extends State<SequenceGame> {
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 120),
                         decoration: BoxDecoration(
-                          color: on ? Colors.amber : cs.surfaceContainerHighest,
+                          color: on ? const Color(0xFFFFC53D) : cs.surfaceContainerHighest,
                           borderRadius: BorderRadius.circular(16),
                           boxShadow: on
                               ? [

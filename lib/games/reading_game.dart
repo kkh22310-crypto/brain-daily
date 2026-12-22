@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../data/passages.dart';
+import '../data/sound.dart';
 import '../models.dart';
 import 'common.dart';
 
@@ -64,6 +65,7 @@ class _ReadingGameState extends State<ReadingGame> {
   }
 
   void _doneReading() {
+    Sound.I.play(Sfx.go, volume: 0.5);
     sw.stop();
     totalMs += sw.elapsedMilliseconds;
     totalChars += picked[pIdx].text.replaceAll(RegExp(r'\s'), '').length;
@@ -73,6 +75,7 @@ class _ReadingGameState extends State<ReadingGame> {
   void _choose(int i) {
     if (chosen != null) return;
     final ok = i == qs[qIdx].answer;
+    Sound.I.feedback(ok);
     setState(() {
       chosen = i;
       totalQ++;

@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../data/sound.dart';
 import '../models.dart';
 import 'common.dart';
 
@@ -72,6 +73,7 @@ class _FlashGameState extends State<FlashGame> {
     if (phase != _P.mask) return;
     sw.stop();
     totalReactMs += sw.elapsedMilliseconds;
+    Sound.I.feedback(i == target);
     setState(() {
       picked = i;
       if (i == target) correct++;

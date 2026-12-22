@@ -28,13 +28,10 @@ class StatsTab extends StatelessWidget {
     const week = ['월', '화', '수', '목', '금', '토', '일'];
 
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
       children: [
-        Text('나의 기록',
-            style: tt.headlineMedium?.copyWith(fontWeight: FontWeight.w900)),
-        const SizedBox(height: 4),
-        Text('총 ${store.sessions.length}판 · ${store.activeDays}일 훈련',
-            style: tt.bodyMedium),
+        PageHeader('나의 기록',
+            subtitle: '총 ${store.sessions.length}판 · ${store.activeDays}일 훈련'),
         const SectionTitle('최근 7일'),
         Card(
           child: Padding(

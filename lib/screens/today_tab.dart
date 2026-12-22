@@ -2,121 +2,185 @@ import 'package:flutter/material.dart';
 
 import '../data/store.dart';
 import '../games/registry.dart';
+import '../theme.dart';
 import 'habits_tab.dart';
 import 'widgets.dart';
 
 class TodayTab extends StatelessWidget {
   const TodayTab({super.key});
 
+  String _greeting() {
+    final h = DateTime.now().hour;
+    if (h < 6) return '늦은 밤에도 반가워요 🌙';
+    if (h < 12) return '좋은 아침이에요 ☀️';
+    if (h < 18) return '좋은 오후예요 🌿';
+    return '오늘 하루도 수고했어요 🌙';
+  }
+
   @override
   Widget build(BuildContext context) {
     final store = Store.I;
     final plan = store.todayPlan(allGames);
-    final played = store.playedOn(DateTime.now());
+    final now = DateTime.now();
+    final played = store.playedOn(now);
     final done = plan.where((g) => played.contains(g.id)).length;
     final allDone = done == plan.length;
-    final now = DateTime.now();
-    const week = ['월', '화', '수', '목', '금', '토', '일'];
-    final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    final habitsDone = store.habitsOn(now).length;
+    final weekCount = store.sessions
+        .where((s) => now.difference(s.date).inDays < 7)
+        .length;
 
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
       children: [
-        Text('${now.month}월 ${now.day}일 ${week[now.weekday - 1]}요일',
-            style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
-        Text('오늘의 두뇌 훈련',
-            style: tt.headlineMedium?.copyWith(fontWeight: FontWeight.w900)),
+        PageHeader('오늘의 두뇌 훈련', subtitle: _greeting()),
+        const SizedBox(height: 18),
+        // 메인 카드
+        Container(
+          padding: const EdgeInsets.all(22),
+          decoration: BoxDecoration(
+            gradient: Brand.gradient,
+            borderRadius: BorderRadius.circular(28),
+            boxShadow: [
+              BoxShadow(
+                  color: Brand.primary.withValues(alpha: 0.35),
+                  blurRadius: 30,
+                  offset: const Offset(0, 14)),
+            ],
+          ),
+          child: Column(children: [
+            Row(children: [
+              ProgressRing(
+                value: plan.isEmpty ? 0 : done / plan.length,
+                size: 100,
+                center: Column(mainAxisSize: MainAxisSize.min, children: [
+                  Text('$done/${plan.length}',
+                      style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 26,
+                          fontWeight: FontWeight.w900)),
+                  const Text('완료',
+                      style: TextStyle(color: Colors.white70, fontSize: 12)),
+                ]),
+              ),
+              const SizedBox(width: 20),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                        allDone
+                            ? '오늘 훈련 완료! 🎉'
+                            : (done == 0 ? '10분이면 충분해요' : '거의 다 왔어요!'),
+                        style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 21,
+                            fontWeight: FontWeight.w900)),
+                    const SizedBox(height: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 5),
+                      decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.2),
+                          borderRadius: BorderRadius.circular(20)),
+                      child: Text('🔥 ${store.streak}일 연속',
+                          style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w800)),
+                    ),
+                  ],
+                ),
+              ),
+            ]),
+            const SizedBox(height: 20),
+            SizedBox(
+              width: double.infinity,
+              height: 54,
+              child: FilledButton(
+                style: FilledButton.styleFrom(
+                    backgroundColor: Colors.white,
+                    foregroundColor: Brand.primary),
+                onPressed: () {
+                  final next = plan.firstWhere((g) => !played.contains(g.id),
+                      orElse: () => plan.first);
+                  openGame(context, next, plan: plan);
+                },
+                child: Text(allDone
+                    ? '한 번 더 하기'
+                    : (done == 0 ? '훈련 시작하기' : '이어서 하기')),
+              ),
+            ),
+          ]),
+        ),
         const SizedBox(height: 16),
         Row(children: [
           Expanded(
-              child: _StatCard(
-                  emoji: '🔥', value: '${store.streak}일', label: '연속 훈련')),
+              child: _MiniStat(
+                  icon: Icons.calendar_month_rounded,
+                  color: const Color(0xFF38BDF8),
+                  value: '${store.activeDays}',
+                  label: '총 훈련일')),
           const SizedBox(width: 10),
           Expanded(
-              child: _StatCard(
-                  emoji: '📅', value: '${store.activeDays}일', label: '총 훈련일')),
+              child: _MiniStat(
+                  icon: Icons.bolt_rounded,
+                  color: const Color(0xFFFFB020),
+                  value: '$weekCount',
+                  label: '이번 주 판')),
           const SizedBox(width: 10),
           Expanded(
-              child: _StatCard(
-                  emoji: '💚',
-                  value: '$habitsDone/${habitList.length}',
+              child: _MiniStat(
+                  icon: Icons.favorite_rounded,
+                  color: const Color(0xFF22C55E),
+                  value: '${store.habitsOn(now).length}/${habitList.length}',
                   label: '오늘 습관')),
         ]),
-        const SizedBox(height: 16),
-        Card(
-          color: cs.primaryContainer,
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(allDone ? '오늘 훈련 완료! 🎉' : '약 10분이면 끝나요',
-                    style: tt.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        color: cs.onPrimaryContainer)),
-                const SizedBox(height: 12),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: LinearProgressIndicator(
-                      value: plan.isEmpty ? 0 : done / plan.length,
-                      minHeight: 10),
-                ),
-                const SizedBox(height: 8),
-                Text('$done / ${plan.length} 완료',
-                    style: TextStyle(color: cs.onPrimaryContainer)),
-                const SizedBox(height: 16),
-                SizedBox(
-                  width: double.infinity,
-                  height: 52,
-                  child: FilledButton(
-                    onPressed: () {
-                      final next = plan.firstWhere(
-                          (g) => !played.contains(g.id),
-                          orElse: () => plan.first);
-                      openGame(context, next, plan: plan);
-                    },
-                    child: Text(allDone ? '한 번 더 하기' : (done == 0 ? '훈련 시작' : '이어서 하기'),
-                        style: const TextStyle(
-                            fontSize: 18, fontWeight: FontWeight.w700)),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        const SectionTitle('오늘의 훈련 코스'),
-        for (final g in plan)
-          GameTile(game: g, done: played.contains(g.id), plan: plan),
-        const SizedBox(height: 8),
-        Text('매일 다른 영역 4가지가 골고루 섞여 나옵니다.',
-            style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+        SectionTitle('오늘의 코스',
+            trailing: Text('매일 바뀌어요',
+                style: tt.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant))),
+        for (var i = 0; i < plan.length; i++)
+          GameTile(
+              game: plan[i],
+              done: played.contains(plan[i].id),
+              plan: plan,
+              step: i + 1),
       ],
     );
   }
 }
 
-class _StatCard extends StatelessWidget {
-  final String emoji, value, label;
-  const _StatCard(
-      {required this.emoji, required this.value, required this.label});
+class _MiniStat extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+  final String value, label;
+  const _MiniStat(
+      {required this.icon,
+      required this.color,
+      required this.value,
+      required this.label});
 
   @override
   Widget build(BuildContext context) {
     final tt = Theme.of(context).textTheme;
-    return Card(
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
-        child: Column(children: [
-          Text(emoji, style: const TextStyle(fontSize: 22)),
-          const SizedBox(height: 4),
-          Text(value,
-              style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
-          Text(label, style: tt.bodySmall),
-        ]),
-      ),
+    return SoftCard(
+      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Container(
+          width: 32,
+          height: 32,
+          decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.15),
+              borderRadius: BorderRadius.circular(10)),
+          child: Icon(icon, color: color, size: 20),
+        ),
+        const SizedBox(height: 10),
+        Text(value,
+            style: tt.titleLarge?.copyWith(fontWeight: FontWeight.w900)),
+        Text(label,
+            style: tt.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant)),
+      ]),
     );
   }
 }

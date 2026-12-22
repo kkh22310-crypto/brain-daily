@@ -31,12 +31,9 @@ class HabitsTab extends StatelessWidget {
     const week = ['월', '화', '수', '목', '금', '토', '일'];
 
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
       children: [
-        Text('두뇌 건강 습관',
-            style: tt.headlineMedium?.copyWith(fontWeight: FontWeight.w900)),
-        const SizedBox(height: 4),
-        Text('게임만큼, 아니 게임보다 더 중요한 생활 습관이에요.', style: tt.bodyMedium),
+        const PageHeader('두뇌 건강 습관', subtitle: '게임만큼 중요한 생활 습관'),
         const SectionTitle('오늘 한 것 체크'),
         for (final h in habitList)
           Card(
